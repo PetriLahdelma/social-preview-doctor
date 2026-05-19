@@ -37,4 +37,20 @@ assert.ok(badIssues.some(i => i.code === "robots-block"));
 assert.ok(badIssues.some(i => i.code === "cache-disabled"));
 assert.ok(badIssues.some(i => i.code === "not-https"));
 
+const redirectIssues = diagnose(
+  {},
+  [
+    {
+      url: "https://example.com",
+      status: 302,
+      location: "https://example.com/login",
+      headers: { "content-type": "text/html; charset=utf-8" }
+    }
+  ],
+  { "content-type": "text/html; charset=utf-8" },
+  "https://example.com"
+);
+
+assert.ok(redirectIssues.some(i => i.code === "redirect-incomplete"));
+
 console.log("diagnose.test.js ok");
