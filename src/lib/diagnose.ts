@@ -13,6 +13,14 @@ export function diagnose(meta: MetaTags, chain: FetchHop[], finalHeaders: Record
   const issues: Diagnosis[] = [];
   const last = chain[chain.length - 1];
 
+  if (last && last.status >= 300 && last.status < 400 && last.location) {
+    issues.push({
+      level: "error",
+      code: "redirect-incomplete",
+      message: "Redirect chain did not reach a terminal response before diagnostics stopped."
+    });
+  }
+
   if (!last || last.status >= 400) {
     issues.push({ level: "error", code: "bad-status", message: `Final status ${last?.status ?? "unknown"} is not OK.` });
   }
